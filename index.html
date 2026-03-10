@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Vibe Reminder</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+max-width:500px;
+margin:auto;
+padding:30px;
+}
+
+h1{
+text-align:center;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:5px 0;
+border:none;
+border-radius:6px;
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:10px;
+background:#22c55e;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+li{
+background:#334155;
+padding:10px;
+margin:6px 0;
+border-radius:6px;
+list-style:none;
+display:flex;
+justify-content:space-between;
+}
+
+.delete{
+background:#ef4444;
+border:none;
+color:white;
+padding:4px 8px;
+border-radius:4px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🔔 Vibe Reminder</h1>
+
+<div class="card">
+
+<input id="text" placeholder="Что напомнить">
+
+<input id="date" type="date">
+
+<input id="time" type="time">
+
+<button onclick="addReminder()">Добавить</button>
+
+</div>
+
+<ul id="list"></ul>
+
+<script>
+
+let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+
+function save(){
+localStorage.setItem("reminders",JSON.stringify(reminders));
+}
+
+function render(){
+
+const list=document.getElementById("list");
+list.innerHTML="";
+
+reminders.forEach((r,i)=>{
+
+const li=document.createElement("li");
+
+li.innerHTML=
+"<span>"+r.date+" "+r.time+" — "+r.text+"</span>" +
+"<button class='delete' onclick='removeReminder("+i+")'>X</button>";
+
+list.appendChild(li);
+
+});
+
+}
+
+function addReminder(){
+
+const text=document.getElementById("text").value;
+const date=document.getElementById("date").value;
+const time=document.getElementById("time").value;
+
+if(!text||!date||!time) return;
+
+reminders.push({text,date,time});
+
+save();
+render();
+
+}
+
+function removeReminder(i){
+
+reminders.splice(i,1);
+
+save();
+render();
+
+}
+
+function checkReminders(){
+
+const now=new Date();
+
+const date=now.toISOString().slice(0,10);
+
+const time=
+now.getHours().toString().padStart(2,"0")+
+":"+
+now.getMinutes().toString().padStart(2,"0");
+
+reminders.forEach(r=>{
+
+if(r.date===date && r.time===time){
+
+if(Notification.permission==="granted"){
+
+new Notification("Напоминание",{body:r.text});
+
+}else{
+
+alert(r.text);
+
+}
+
+}
+
+});
+
+}
+
+if(Notification.permission!=="granted"){
+Notification.requestPermission();
+}
+
+setInterval(checkReminders,30000);
+
+render();
+
+</script>
+
+</body>
+
+</html>
